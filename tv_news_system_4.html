@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PinkWave Newsroom</title>
+<style>
+:root{
+  --pink1:#fde2e4;
+  --pink2:#f9c5d1;
+  --pink3:#f2849e;
+  --pink4:#c9184a;
+}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--pink1);}
+header{background:linear-gradient(90deg,var(--pink3),var(--pink4));color:#fff;padding:16px;}
+nav button{margin-right:8px;padding:8px 14px;border:none;border-radius:20px;cursor:pointer;background:#fff;color:var(--pink4);font-weight:600;}
+main{padding:20px;display:none;}
+main.active{display:block;}
+.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 8px 20px rgba(0,0,0,.1);margin-bottom:16px;}
+label{display:block;margin-top:10px;font-weight:600;color:#333;}
+input,textarea,select{width:100%;padding:10px;margin-top:6px;border-radius:10px;border:1px solid #ccc;}
+button.primary{margin-top:14px;background:var(--pink4);color:#fff;border:none;padding:10px 16px;border-radius:20px;cursor:pointer;font-weight:600;}
+button.secondary{margin-top:14px;background:#aaa;color:#fff;border:none;padding:10px 16px;border-radius:20px;cursor:pointer;font-weight:600;margin-left:8px;}
+.news-item{border-bottom:1px solid #eee;padding:12px 0;}
+.news-item:last-child{border:none;}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--pink2);font-size:12px;margin-left:6px;}
+small{color:#666;}
+img{max-width:100%;border-radius:12px;margin-top:8px;}
+</style>
+</head>
+<body>
+<header>
+<h1>PinkWave Newsroom</h1>
+<p style="margin:4px 0 0;font-size:14px;opacity:.9">Editor: <strong>Yuliia Horbtiukova</strong></p>
+<nav>
+<button onclick="show('admin')">Admin Panel</button>
+<button onclick="show('public')">Public News</button>
+</nav>
+</header>
+
+<main id="admin" class="active">
+<div class="card">
+<h2 id="formTitle">Add / Edit News</h2>
+<input type="hidden" id="editIndex">
+<label>Title</label>
+<input id="title" placeholder="News title">
+<label>Category</label>
+<select id="category">
+<option>Economy</option>
+<option>Food</option>
+<option>Fashion</option>
+<option>Travel</option>
+<option>World News</option>
+</select>
+<label>Image</label>
+<input type="file" id="image" accept="image/*">
+<label>Content</label>
+<textarea id="content" rows="6"></textarea>
+<button class="primary" onclick="saveNews()">Save</button>
+<button class="secondary" onclick="resetForm()">Cancel</button>
+</div>
+<div class="card">
+<h2>Manage News</h2>
+<div id="adminList"></div>
+</div>
+</main>
+
+<main id="public">
+<div class="card">
+<h2>Latest News</h2>
+<label>Filter by category</label>
+<select id="filter" onchange="render()">
+<option value="all">All</option>
+<option>Economy</option>
+<option>Food</option>
+<option>Fashion</option>
+<option>Travel</option>
+<option>World News</option>
+</select>
+<div id="publicList"></div>
+</div>
+</main>
+
+<script>
+function getNews(){return JSON.parse(localStorage.getItem('tv_news')||'[]');}
+function saveAll(data){localStorage.setItem('tv_news',JSON.stringify(data));render();}
+
+function saveNews(){
+  const data=getNews();
+  const idx=editIndex.value;
+  const reader=new FileReader();
+  reader.onload=function(){
+    const item={
+      title:title.value,
+      category:category.value,
+      content:content.value,
+      image: reader.result || null,
+      datetime: new Date().toLocaleString()
+    };
+    if(idx===''){ data.push(item); }
+    else{ data[idx]=item; }
+    saveAll(data); resetForm();
+  };
+  if(image.files[0]) reader.readAsDataURL(image.files[0]);
+  else reader.onload();
+}
+
+function editNews(i){
+  const n=getNews()[i];
+  title.value=n.title;
+  category.value=n.category;
+  content.value=n.content;
+  editIndex.value=i;
+  show('admin');
+}
+
+function deleteNews(i){
+  const data=getNews();
+  if(confirm('Delete this news?')){ data.splice(i,1); saveAll(data); }
+}
+
+function resetForm(){ title.value=''; content.value=''; image.value=''; editIndex.value=''; }
+
+function render(){
+  adminList.innerHTML=''; publicList.innerHTML='';
+  const filterVal=filter?.value || 'all';
+  getNews().forEach((n,i)=>{
+    const adminHtml=`<div class='news-item'><strong>${n.title}</strong><span class='badge'>${n.category}</span><br><small>${n.datetime}</small>${n.image?`<img src='${n.image}'>`:''}<p>${n.content}</p><button class='primary' onclick='editNews(${i})'>Edit</button><button class='secondary' onclick='deleteNews(${i})'>Delete</button></div>`;
+    adminList.innerHTML+=adminHtml;
+    if(filterVal==='all'||filterVal===n.category){
+      const publicHtml=`<div class='news-item'><strong>${n.title}</strong><span class='badge'>${n.category}</span><br><small>${n.datetime}</small>${n.image?`<img src='${n.image}'>`:''}<p>${n.content}</p></div>`;
+      publicList.innerHTML+=publicHtml;
+    }
+  });
+}
+
+function show(id){ document.querySelectorAll('main').forEach(m=>m.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+render();
+</script>
+</body>
+</html>
