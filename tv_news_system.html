@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TV Newsroom IS</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background:#f5f7fb; }
+    header { background:#1f3a8a; color:#fff; padding:16px; }
+    main { padding:16px; display:grid; grid-template-columns: 1fr 2fr; gap:16px; }
+    .card { background:#fff; border-radius:12px; padding:16px; box-shadow:0 8px 20px rgba(0,0,0,.08);}    
+    h2 { margin-top:0; }
+    label { display:block; margin-top:8px; font-weight:600; }
+    input, textarea, select, button { width:100%; margin-top:6px; padding:10px; border-radius:8px; border:1px solid #ddd; }
+    button { background:#2563eb; color:#fff; border:none; cursor:pointer; margin-top:12px; }
+    button.secondary { background:#64748b; }
+    .news-item { border-bottom:1px solid #eee; padding:10px 0; }
+    .badge { padding:4px 8px; border-radius:999px; font-size:12px; }
+    .draft { background:#fde68a; }
+    .published { background:#86efac; }
+    .top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Web‑Oriented Information System for TV News</h1>
+  <p>Demo for diploma project (Computer Science)</p>
+</header>
+<main>
+  <div class="card">
+    <h2>Create / Edit News</h2>
+    <label>Role</label>
+    <select id="role">
+      <option>Journalist</option>
+      <option>Editor</option>
+      <option>Administrator</option>
+    </select>
+    <label>Title</label>
+    <input id="title" placeholder="News headline" />
+    <label>Content</label>
+    <textarea id="content" rows="6" placeholder="News text"></textarea>
+    <label>Status</label>
+    <select id="status">
+      <option value="draft">Draft</option>
+      <option value="published">Published</option>
+    </select>
+    <button onclick="saveNews()">Save</button>
+    <button class="secondary" onclick="clearForm()">Clear</button>
+  </div>
+  <div class="card">
+    <div class="top">
+      <h2>News List</h2>
+      <button class="secondary" onclick="clearAll()">Reset Storage</button>
+    </div>
+    <div id="list"></div>
+  </div>
+</main>
+<script>
+  const list = document.getElementById('list');
+  function getData(){ return JSON.parse(localStorage.getItem('news')||'[]'); }
+  function setData(d){ localStorage.setItem('news', JSON.stringify(d)); render(); }
+  function saveNews(){
+    const d = getData();
+    d.push({
+      role: role.value,
+      title: title.value,
+      content: content.value,
+      status: status.value,
+      date: new Date().toLocaleString()
+    });
+    setData(d); clearForm();
+  }
+  function clearForm(){ title.value=''; content.value=''; status.value='draft'; }
+  function clearAll(){ localStorage.removeItem('news'); render(); }
+  function render(){
+    list.innerHTML='';
+    getData().forEach(n=>{
+      const div=document.createElement('div'); div.className='news-item';
+      div.innerHTML=`<strong>${n.title}</strong> <span class="badge ${n.status}">${n.status}</span><br/>
+      <small>${n.role} • ${n.date}</small><p>${n.content}</p>`;
+      list.appendChild(div);
+    });
+  }
+  render();
+</script>
+</body>
+</html>
